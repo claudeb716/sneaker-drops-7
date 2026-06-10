@@ -35,6 +35,7 @@ public class StartUpRunner implements CommandLineRunner {
                         4) Find by Price
                         5) Advanced Search (price + year)
                         6) View by ID
+                        7) Add new Sneaker
                         0) Quit
                         =======================
                 """);
@@ -46,6 +47,9 @@ public class StartUpRunner implements CommandLineRunner {
                 case 4 -> findByPrice(userScanner);
                 case 5 -> advancedSearch(userScanner);
                 case 6 -> viewById(userScanner);
+                case 7 -> addSneaker(userScanner);
+                case 8 -> updatePrice(userScanner);
+                case 9 -> deleteSneaker(userScanner);
                 case 0 -> running = false;
                 default -> System.out.println("Unknown option");
             }
@@ -64,6 +68,7 @@ public class StartUpRunner implements CommandLineRunner {
         }
     }
     private void findByModel(Scanner scanner){
+        scanner.nextLine();
         System.out.println("model:");
         String model = scanner.nextLine();
 
@@ -109,7 +114,36 @@ public class StartUpRunner implements CommandLineRunner {
             System.out.println(sneaker.getId() +  "|" + sneaker.getModel() + "|" + sneaker.getPrice());
         }
     }
-
+    private void addSneaker(Scanner scanner){
+        scanner.nextLine();
+        System.out.println("Enter Model(name): ");
+        String name = scanner.nextLine();
+        System.out.println("Enter price: ");
+        double price = scanner.nextDouble();
+        System.out.println("Enter Year Released: ");
+        int year = scanner.nextInt();
+        sneakerRepository.save(new Sneaker(year,price,name));
+        System.out.println("Sneakers Added!");
+    }
+    private void updatePrice(Scanner scanner){
+        System.out.println("Sneaker ID: ");
+        long id = scanner.nextLong();
+        Sneaker sneaker = sneakerRepository.findById(id).orElseThrow(() -> new RuntimeException("No Sneaker with id " + id));
+        System.out.print("New Price: ");
+        sneaker.setPrice(scanner.nextDouble());
+        sneakerRepository.save(sneaker);
+        System.out.println("Updated!");
+    }
+    private void deleteSneaker(Scanner scanner) {
+        System.out.print("Game id: ");
+        long id = scanner.nextLong();
+        if (sneakerRepository.existsById(id)) {
+            sneakerRepository.deleteById(id);
+            System.out.println("Deleted.");
+        } else {
+            System.out.println("No Sneaker with that id.");
+        }
+    }
     private void seedData(){
         if (brandRepository.count() == 0){
             brandRepository.save(new Brand("Nike"));
